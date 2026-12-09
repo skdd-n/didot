@@ -1,0 +1,186 @@
+Project todo {
+  database_type: 'PostgreSQL'
+}
+
+Enum task_color {
+  red
+  orange
+  amber
+  green
+  teal
+  blue
+  indigo
+  purple
+  pink
+  gray
+}
+
+Enum audit_action {
+  create
+  update
+  delete
+}
+
+Enum audit_entity {
+  user
+  tasklist
+  task
+  tag
+  priority
+}
+
+Enum auth_token_type {
+  email_verification
+  password_reset
+}
+
+Table users {
+  id uuid [pk, default: `uuidv7()`]
+  email citext [not null, unique]
+  password_hash varchar(255) [not null]
+  email_verified_at timestamptz
+  last_login_at timestamptz
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table sessions {
+  id uuid [pk, default: `uuidv7()`]
+  user_id uuid [not null]
+  token_hash varchar(64) [not null, unique]
+  user_agent varchar(512)
+  ip_address inet
+  expires_at timestamptz [not null]
+  revoked_at timestamptz
+  last_used_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    user_id
+    expires_at
+  }
+}
+
+Table auth_tokens {
+  id uuid [pk, default: `uuidv7()`]
+  user_id uuid [not null]
+  type auth_token_type [not null]
+  token_hash varchar(64) [not null, unique]
+  expires_at timestamptz [not null]
+  used_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, type)
+  }
+}
+
+Table tasklists {
+  id uuid [pk, default: `uuidv7()`]
+  owner_id uuid [not null]
+  title varchar(255) [not null, check: `length(btrim(title)) > 0`]
+  icon varchar(64)
+  color task_color [not null, default: 'gray']
+  position varchar(64) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (owner_id, position)
+    (id, owner_id) [unique]
+  }
+}
+
+Table priority {
+  id uuid [pk, default: `uuidv7()`]
+  owner_id uuid [not null]
+  name varchar(100) [not null, check: `length(btrim(name)) > 0`]
+  position smallint [not null, default: 0, check: `urgency >= 0`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (owner_id, name) [unique]
+    (owner_id, position)
+  }
+}
+
+Table tasks {
+  id uuid [pk, default: `uuidv7()`]
+  owner_id uuid [not null]
+  task_list_id uuid [not null]
+  name varchar(500) [not null, check: `length(btrim(name)) > 0`]
+  description text
+  priority_id uuid
+  deadline timestamptz
+  notify_at timestamptz
+  notified_at timestamptz
+  completed_at timestamptz
+  position varchar(64) [not null]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (task_list_id, position)
+    (owner_id, deadline)
+    priority_id
+    (id, owner_id) [unique]
+  }
+}
+
+Table tags {
+  id uuid [pk, default: `uuidv7()`]
+  owner_id uuid [not null]
+  icon varchar(64)
+  color task_color [not null, default: 'gray']
+  name varchar(100) [not null, check: `length(btrim(name)) > 0`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (owner_id, name) [unique]
+    (id, owner_id) [unique]
+  }
+}
+
+Table task_tags {
+  task_id uuid [not null]
+  tag_id uuid [not null]
+  owner_id uuid [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (task_id, tag_id) [pk]
+    tag_id
+  }
+}
+
+Table audit_log {
+  id bigint [pk, increment]
+  actor_id uuid
+  entity_type audit_entity [not null]
+  entity_id uuid [not null]
+  action audit_action [not null]
+  changes jsonb
+  request_id varchar(64)
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (entity_type, entity_id, created_at)
+    (actor_id, created_at)
+    created_at
+  }
+}
+
+Ref: sessions.user_id > users.id [delete: cascade]
+Ref: auth_tokens.user_id > users.id [delete: cascade]
+Ref: tasklists.owner_id > users.id [delete: cascade]
+Ref: tags.owner_id > users.id [delete: cascade]
+Ref: priority.owner_id > users.id [delete: cascade]
+
+Ref: tasks.priority_id >? priority.id [delete: set null]
+
+Ref: tasks.(task_list_id, owner_id) > tasklists.(id, owner_id) [delete: cascade]
+Ref: task_tags.(task_id, owner_id) > tasks.(id, owner_id) [delete: cascade]
+Ref: task_tags.(tag_id, owner_id) > tags.(id, owner_id) [delete: cascade]

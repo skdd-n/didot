@@ -1,31 +1,31 @@
 services:
-  web:
-    build: .
-    image: didot-web:latest
-    ports:
-      - "3000:3000"
-    env_file:
-      - .env
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: unless-stopped
+    web:
+        build: .
+        image: didot-web:latest
+        ports:
+            - '3000:3000'
+        env_file:
+            - .env
+        depends_on:
+            db:
+                condition: service_healthy
+        restart: unless-stopped
 
-  db:
-    image: docker.io/library/postgres:18
-    env_file:
-      - .env
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - didot_pgdata:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-    restart: unless-stopped
+    db:
+        image: docker.io/library/postgres:18
+        env_file:
+            - .env
+        ports:
+            - '127.0.0.1:5432:5432'
+        volumes:
+            - didot_pgdata:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
+        restart: unless-stopped
 
 volumes:
-  didot_pgdata:
+    didot_pgdata:

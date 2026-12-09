@@ -1,4 +1,4 @@
-import { getTasks } from "@/lib/tasks";
+import { getTasks } from '@/lib/tasks';
 
 export default async function Home() {
     const tasks = await getTasks();

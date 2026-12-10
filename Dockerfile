@@ -8,6 +8,15 @@ COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
 
 RUN pnpm install --frozen-lockfile
 
+# --- MIGRATOR ---
+FROM deps AS migrator
+
+COPY drizzle.config.ts ./
+COPY drizzle ./drizzle
+COPY data/db/schema.ts ./data/db/schema.ts
+
+CMD [ "node_modules/.bin/drizzle-kit", "migrate" ]
+
 # --- BUILD ---
 FROM docker.io/library/node:24-alpine AS build
 WORKDIR /app

@@ -10,8 +10,8 @@ export default async function Home() {
                 <h1>Inbox</h1>
                 {tasks.map((task) => (
                     <div key={task.id} className="flex gap-2">
-                        <input type='checkbox' checked={task.done} disabled></input>
-                        
+                        <input type="checkbox" checked={task.done} disabled></input>
+
                         <form action={renameAction.bind(null, task.id)}>
                             <input name="title" defaultValue={task.title} />
                             <button>Save</button>

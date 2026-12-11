@@ -30,7 +30,5 @@ export async function TaskList() {
 
 // TODO: replace with a real skeleton
 export function TaskListSkeleton() {
-    return (
-        <span>Loading...</span>
-    );
+    return <span>Loading...</span>;
 }

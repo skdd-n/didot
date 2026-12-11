@@ -7,22 +7,26 @@ export async function createAction(formData: FormData) {
     const title = formData.get('title') as string;
 
     if (title) {
-        createTask(formData.get('title') as string);
-        revalidatePath('/tasks');
+        await createTask(formData.get('title') as string);
+        revalidatePath('/');
     }
 }
 
-export async function renameAction(id: number, formData: FormData) {
-    updateTask(id, { title: formData.get('title') as string });
-    revalidatePath('/tasks');
+export async function renameAction(id: string, formData: FormData) {
+    const title = formData.get('title') as string;
+
+    if (title) {
+        await updateTask(id, { title });
+        revalidatePath('/');
+    }
 }
 
-export async function toggleAction(id: number, done: boolean) {
-    updateTask(id, { done });
-    revalidatePath('/tasks');
+export async function toggleAction(id: string, done: boolean) {
+    await updateTask(id, { done });
+    revalidatePath('/');
 }
 
-export async function deleteAction(id: number) {
-    deleteTask(id);
-    revalidatePath('/tasks');
+export async function deleteAction(id: string) {
+    await deleteTask(id);
+    revalidatePath('/');
 }

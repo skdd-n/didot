@@ -6,6 +6,9 @@
     --mocha: #7a5340;
     --line: #e7d8c6;
     --cherry: #a34a3c;
+
+    --dot-color: var(--line);
+    --dot-gap: 25px;
 }
 
 @theme inline {
@@ -44,7 +47,10 @@ input {
 }*/
 
 body {
-    background: var(--paper);
+    background-color: var(--paper);
+    background-image: radial-gradient(circle at center, var(--dot-color) 2px, transparent 2px);
+    background-size: var(--dot-gap) var(--dot-gap);
+
     color: var(--ink);
     font-family: var(--font-sans), Helvetica, sans-serif;
 }

@@ -12,6 +12,15 @@
         "migration:migrate": "drizzle-kit migrate",
         "prepare": "husky"
     },
+    "lint-staged": {
+        "*.{js,jsx,ts,tsx,mjs,cjs}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{json,css,md,yml,yaml}": [
+            "prettier --write"
+        ]
+    },
     "dependencies": {
         "dotenv": "^18.0.10",
         "drizzle-orm": "1.0.0-rc.6",
@@ -32,6 +41,7 @@
         "eslint-config-next": "16.5.0",
         "eslint-config-prettier": "^10.2.0",
         "husky": "^9.1.7",
+        "lint-staged": "^17.7.0",
         "prettier": "^3.10.2",
         "tailwindcss": "4.3.3",
         "tsx": "^4.23.15",

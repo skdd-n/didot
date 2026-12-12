@@ -1,19 +1,17 @@
 import { getTasks } from '@/data/tasks';
 import { deleteAction, renameAction, toggleAction } from '@/lib/tasks/actions';
+import RenameTaskForm from './rename-task-form copy';
 
 export async function TaskList() {
     const tasks = await getTasks();
 
     return (
-        <>
+        <div className="flex flex-col gap-8">
             {tasks.map((task) => (
-                <div key={task.id} className="flex gap-2">
+                <div key={task.id} className="flex gap-4">
                     <input type="checkbox" checked={task.done} disabled></input>
 
-                    <form action={renameAction.bind(null, task.id)}>
-                        <input name="title" defaultValue={task.title} />
-                        <button>Save</button>
-                    </form>
+                    <RenameTaskForm title={task.title} action={renameAction.bind(null, task.id)} />
 
                     <form action={toggleAction.bind(null, task.id, !task.done)}>
                         <button>{task.done ? 'Return' : 'Complete'}</button>
@@ -24,7 +22,7 @@ export async function TaskList() {
                     </form>
                 </div>
             ))}
-        </>
+        </div>
     );
 }
 

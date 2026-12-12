@@ -8,17 +8,17 @@ export async function TaskList() {
     return (
         <div className="flex flex-col gap-8">
             {tasks.map((task) => (
-                <div key={task.id} className="flex gap-4">
+                <div key={task.id} className="flex gap-4 w-full">
                     <input type="checkbox" checked={task.done} disabled></input>
 
                     <RenameTaskForm title={task.title} action={renameAction.bind(null, task.id)} />
 
                     <form action={toggleAction.bind(null, task.id, !task.done)}>
-                        <button>{task.done ? 'Return' : 'Complete'}</button>
+                        <button className="font-hand">{task.done ? 'Return' : 'Complete'}</button>
                     </form>
 
                     <form action={deleteAction.bind(null, task.id)}>
-                        <button>Delete</button>
+                        <button className="font-hand">Delete</button>
                     </form>
                 </div>
             ))}

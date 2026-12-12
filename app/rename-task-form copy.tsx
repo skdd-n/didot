@@ -12,15 +12,27 @@ export default function RenameTaskForm({ title, action }: Props) {
     const [state, formAction, pending] = useActionState(action, {});
 
     return (
-        <form className="flex flex-col" action={formAction}>
-            <span>
-                <input name="title" defaultValue={state.title ?? title} />
-                <button disabled={pending}>Save</button>
-            </span>
+        <form className="relative flex flex-col flex-1 min-w-0" action={formAction}>
+            <div className="flex w-full items-center gap-4">
+                <input
+                    placeholder="task title"
+                    className="font-hand min-w-0 flex-1"
+                    name="title"
+                    defaultValue={state.title ?? title}
+                />
+                <button className="font-hand" disabled={pending}>
+                    Save
+                </button>
+            </div>
 
-            <span className="w-full">
-                {state.error && <span className="text-red-400 absolute">{state.error}</span>}
-            </span>
+            {state.error && (
+                <span
+                    role="alert"
+                    className="font-hand inset-x-0 text-sm text-error absolute top-full mt-1"
+                >
+                    {state.error}
+                </span>
+            )}
         </form>
     );
 }

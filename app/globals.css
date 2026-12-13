@@ -5,7 +5,10 @@
     --ink: #2b1d16;
     --mocha: #7a5340;
     --line: #e7d8c6;
+    --foam: #f0d3b8;
+
     --cherry: #a34a3c;
+    --green-bean: #75855f;
 
     --dot-color: var(--line);
     --dot-gap: 25px;
@@ -16,7 +19,13 @@
     --color-foreground: var(--ink);
     --color-accent: var(--mocha);
     --color-line: var(--line);
-    --color-error: var(--cherry);
+    --color-section: var(--foam);
+
+    --color-negative: var(--cherry);
+    --color-negative-muted: color-mix(in oklab, var(--cherry) 30%, var(--paper));
+
+    --color-positive: var(--green-bean);
+    --color-positive-muted: color-mix(in oklab, var(--green-bean) 30%, var(--paper));
 
     --font-sans: var(--font-caveat);
     --font-mono: var(--font-geist-mono);
@@ -58,4 +67,8 @@ body {
 
 h1 {
     font-size: 54px;
+}
+
+h2 {
+    font-size: 26px;
 }

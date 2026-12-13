@@ -19,7 +19,7 @@ export default function CreateTaskForm({ action }: { action: Action }) {
             {state.error && (
                 <span
                     role="alert"
-                    className="font-hand inset-x-0 text-sm text-error absolute top-full mt-1"
+                    className="font-hand inset-x-0 text-sm text-negative absolute top-full mt-1"
                 >
                     {state.error}
                 </span>

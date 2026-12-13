@@ -5,10 +5,11 @@ import { useActionState } from 'react';
 
 type Props = {
     title: string;
+    done: boolean;
     action: (prevState: FormState, formData: FormData) => Promise<FormState>;
 };
 
-export default function RenameTaskForm({ title, action }: Props) {
+export default function RenameTaskForm({ title, done, action }: Props) {
     const [state, formAction, pending] = useActionState(action, {});
 
     return (
@@ -16,7 +17,7 @@ export default function RenameTaskForm({ title, action }: Props) {
             <div className="flex w-full items-center gap-4">
                 <input
                     placeholder="task title"
-                    className="font-hand min-w-0 flex-1"
+                    className={`font-hand min-w-0 flex-1 ${done ? 'line-through' : ''}`}
                     name="title"
                     defaultValue={state.title ?? title}
                 />
@@ -28,7 +29,7 @@ export default function RenameTaskForm({ title, action }: Props) {
             {state.error && (
                 <span
                     role="alert"
-                    className="font-hand inset-x-0 text-sm text-error absolute top-full mt-1"
+                    className="font-hand inset-x-0 text-sm text-negative absolute top-full mt-1"
                 >
                     {state.error}
                 </span>

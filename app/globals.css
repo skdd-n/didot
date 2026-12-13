@@ -14,6 +14,7 @@
 @theme inline {
     --color-background: var(--paper);
     --color-foreground: var(--ink);
+    --color-accent: var(--mocha);
     --color-line: var(--line);
     --color-error: var(--cherry);
 

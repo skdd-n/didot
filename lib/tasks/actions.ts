@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createTask, deleteTask, updateTask } from '@/data/tasks';
+import { requireUser } from '@/lib/auth/session';
 import {
     createTaskSchema,
     deleteTaskSchema,
@@ -12,6 +13,7 @@ import {
 export type FormState = { error?: string; title?: string };
 
 export async function createAction(_prevState: FormState, formData: FormData): Promise<FormState> {
+    const user = await requireUser();
     const parsed = createTaskSchema.safeParse(Object.fromEntries(formData));
 
     if (!parsed.success) {
@@ -21,7 +23,7 @@ export async function createAction(_prevState: FormState, formData: FormData): P
         };
     }
 
-    await createTask(parsed.data.title);
+    await createTask(user.id, parsed.data.title);
     revalidatePath('/');
     return {};
 }
@@ -31,6 +33,7 @@ export async function renameAction(
     _prevState: FormState,
     formData: FormData
 ): Promise<FormState> {
+    const user = await requireUser();
     const parsed = renameTaskSchema.safeParse({ id, title: formData.get('title') });
 
     if (!parsed.success) {
@@ -40,21 +43,23 @@ export async function renameAction(
         };
     }
 
-    await updateTask(parsed.data.id, { title: parsed.data.title });
+    await updateTask(user.id, parsed.data.id, { title: parsed.data.title });
     revalidatePath('/');
     return {};
 }
 
 export async function toggleAction(id: string, done: boolean) {
+    const user = await requireUser();
     const parsed = toggleTaskSchema.parse({ id, done });
 
-    await updateTask(parsed.id, { done: parsed.done });
+    await updateTask(user.id, parsed.id, { done: parsed.done });
     revalidatePath('/');
 }
 
 export async function deleteAction(id: string) {
+    const user = await requireUser();
     const { id: taskId } = deleteTaskSchema.parse({ id });
 
-    await deleteTask(taskId);
+    await deleteTask(user.id, taskId);
     revalidatePath('/');
 }

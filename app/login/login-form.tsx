@@ -19,6 +19,22 @@ export function LoginForm() {
         const password = String(formData.get('password'));
 
         setError(null);
+
+        if (!email) {
+            setError('Enter an email address.');
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setError('Enter a valid email address.');
+            return;
+        }
+
+        if (!password) {
+            setError('Enter a password.');
+            return;
+        }
+
         setPending(true);
 
         const { error } = await authClient.signIn.email({ email, password });
@@ -35,19 +51,20 @@ export function LoginForm() {
     }
 
     return (
-        <main className="flex min-h-dvh items-center justify-center bg-background px-6">
+        <main className="flex min-h-dvh items-center justify-center px-6">
             <form
-                className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-line bg-background p-6"
+                className="relative flex w-full max-w-sm flex-col gap-4 rounded-xl border border-line bg-background p-6 pt-2"
                 onSubmit={handleSubmit}
+                noValidate
             >
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col">
                     <h1>Sign in</h1>
                 </div>
 
                 <label className="flex flex-col gap-1 font-hand text-sm">
                     Email
                     <input
-                        className="rounded-lg border border-line bg-transparent px-3 py-2 font-hand text-base focus:border-accent"
+                        className="rounded-lg border border-line bg-surface px-3 py-2 font-hand text-base focus:border-accent"
                         type="email"
                         name="email"
                         autoComplete="email"
@@ -58,7 +75,7 @@ export function LoginForm() {
                 <label className="flex flex-col gap-1 font-hand text-sm">
                     Password
                     <input
-                        className="rounded-lg border border-line bg-transparent px-3 py-2 font-hand text-base focus:border-accent"
+                        className="rounded-lg border border-line bg-surface px-3 py-2 font-hand text-base focus:border-accent"
                         type="password"
                         name="password"
                         autoComplete="current-password"
@@ -67,13 +84,16 @@ export function LoginForm() {
                 </label>
 
                 {error && (
-                    <p className="font-hand text-sm text-negative ab" role="alert">
+                    <p
+                        className="absolute inset-x-0 top-full mt-2 text-center font-hand text-sm text-negative"
+                        role="alert"
+                    >
                         {error}
                     </p>
                 )}
 
                 <button
-                    className="cursor-pointer rounded-lg bg-accent px-4 py-2 font-hand text-background disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-2 cursor-pointer rounded-lg bg-accent px-4 py-2 font-hand text-background disabled:cursor-not-allowed disabled:opacity-50"
                     type="submit"
                     disabled={pending}
                 >

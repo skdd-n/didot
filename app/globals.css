@@ -2,6 +2,8 @@
 
 :root {
     --paper: #f7f1e7;
+    --surface: #fffbf3;
+    --surface-alt: #f1e7d9;
     --ink: #2b1d16;
     --mocha: #7a5340;
     --line: #e7d8c6;
@@ -16,6 +18,8 @@
 
 @theme inline {
     --color-background: var(--paper);
+    --color-surface: var(--surface);
+    --color-surface-alt: var(--surface-alt);
     --color-foreground: var(--ink);
     --color-accent: var(--mocha);
     --color-line: var(--line);

@@ -62,7 +62,7 @@ function RenameInput({ initial, title, done, pending }: RenameInputProps) {
                         type="submit"
                         disabled={pending}
                         aria-label="Save changes"
-                        className="transition-opacity hover:opacity-70 disabled:opacity-40"
+                        className="cursor-pointer transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <Check className="size-5" aria-hidden="true" />
                     </button>

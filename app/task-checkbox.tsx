@@ -18,8 +18,9 @@ export function TaskCheckbox({ done, action }: Props) {
             disabled={pending}
             aria-label={optimisticDone ? 'Mark as not done' : 'Mark as done'}
             className="
-                size-6 shrink-0 appearance-none rounded-md
-                border-[1.5px] border-line bg-transparent transition-colors 
+                size-6 shrink-0 cursor-pointer appearance-none rounded-md
+                border-[1.5px] border-line bg-transparent transition-colors
+                disabled:cursor-not-allowed
                 checked:border-accent checked:bg-accent
                 checked:bg-[url('/icons/check.svg')]
                 checked:bg-size-[70%] checked:bg-center checked:bg-no-repeat

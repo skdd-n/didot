@@ -61,7 +61,11 @@ function TaskRow({ task }: { task: Task }) {
             />
 
             <form action={deleteAction.bind(null, task.id)}>
-                <button type="submit" aria-label={`Delete ${task.title}`}>
+                <button
+                    type="submit"
+                    aria-label={`Delete ${task.title}`}
+                    className="cursor-pointer transition-opacity hover:opacity-70"
+                >
                     <Trash />
                 </button>
             </form>

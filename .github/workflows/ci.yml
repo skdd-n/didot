@@ -61,6 +61,7 @@ jobs:
         env:
             REGISTRY: docker.io
             NAMESPACE: fairygel
+            
         strategy:
             matrix:
                 include:

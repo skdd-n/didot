@@ -7,6 +7,8 @@ services:
             - '127.0.0.1:3000:3000'
         env_file:
             - .env.docker
+        environment:
+            BETTER_AUTH_URL: http://${DOMAIN:?DOMAIN is required}
         restart: unless-stopped
         healthcheck:
             test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api/auth/ok']

@@ -23,20 +23,58 @@ jobs:
              github.event.workflow_run.conclusion == 'success')
         environment: home
         runs-on: self-hosted
+        env:
+            DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         steps:
-            - name: Deploy
-              env:
-                  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+            - name: Download deploy files
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  mkdir -p "$HOME/didot"
+                  base="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${DEPLOY_SHA}"
+                  curl -fsSL "$base/compose.prod.yml" -o "$HOME/didot/compose.yml"
+                  curl -fsSL "$base/nginx.conf" -o "$HOME/didot/nginx.conf"
+                  echo "DIDOT_TAG=sha-${DEPLOY_SHA::7}" >> "$GITHUB_ENV"
+
+            - name: Deploy application
+              shell: bash
               run: |
                   set -euo pipefail
                   export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
                   unset RUNNER_TRACKING_ID
-                  export DIDOT_TAG="sha-${DEPLOY_SHA::7}"
-                  mkdir -p "$HOME/didot"
-                  curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${DEPLOY_SHA}/compose.prod.yml" \
-                      -o "$HOME/didot/compose.yml.tmp"
-                  mv "$HOME/didot/compose.yml.tmp" "$HOME/didot/compose.yml"
                   cd "$HOME/didot"
                   podman-compose pull
                   podman-compose run -T --rm migrate
                   podman-compose up -d --force-recreate --wait --wait-timeout 90 web
+
+            - name: Deploy nginx vhost
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  set -a
+                  . "$HOME/didot/.env"
+                  set +a
+                  : "${SERVER_IP:?SERVER_IP is required in ~/didot/.env}"
+                  : "${DOMAIN:?DOMAIN is required in ~/didot/.env}"
+
+                  site="$HOME/nginx/sites/ddt.skdd.lz.conf"
+                  backup="$HOME/nginx/sites/.ddt.skdd.lz.conf.prev"
+                  mkdir -p "$HOME/nginx/sites"
+                  envsubst '${SERVER_IP} ${DOMAIN}' < "$HOME/didot/nginx.conf" > "$site.new"
+
+                  if [ -f "$site" ]; then
+                      cp "$site" "$backup"
+                  else
+                      rm -f "$backup"
+                  fi
+                  mv "$site.new" "$site"
+
+                  if ! /usr/sbin/nginx -e /home/ghrunner/nginx/logs/error.log \
+                      -t -c /etc/nginx/nginx.conf; then
+                      echo "nginx config check failed; restoring previous vhost" >&2
+                      if [ -f "$backup" ]; then mv "$backup" "$site"; else rm -f "$site"; fi
+                      exit 1
+                  fi
+
+                  /usr/sbin/nginx -e /home/ghrunner/nginx/logs/error.log \
+                      -s reload -c /etc/nginx/nginx.conf

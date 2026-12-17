@@ -1,0 +1,22 @@
+name: didot
+
+services:
+    web:
+        image: docker.io/fairygel/didot-web:${DIDOT_TAG:?DIDOT_TAG is required}
+        ports:
+            - '127.0.0.1:3000:3000'
+        env_file:
+            - .env.docker
+        restart: unless-stopped
+        healthcheck:
+            test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/api/auth/ok']
+            interval: 10s
+            timeout: 5s
+            retries: 6
+            start_period: 15s
+
+    migrate:
+        image: docker.io/fairygel/didot-migrate:${DIDOT_TAG:?DIDOT_TAG is required}
+        env_file:
+            - .env.docker
+        restart: 'no'

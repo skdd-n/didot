@@ -6,7 +6,7 @@ services:
         ports:
             - '127.0.0.1:3000:3000'
         env_file:
-            - .env.docker
+            - .env
         environment:
             BETTER_AUTH_URL: http://${DOMAIN:?DOMAIN is required}
         restart: unless-stopped
@@ -20,5 +20,5 @@ services:
     migrate:
         image: docker.io/fairygel/didot-migrate:${DIDOT_TAG:?DIDOT_TAG is required}
         env_file:
-            - .env.docker
+            - .env
         restart: 'no'

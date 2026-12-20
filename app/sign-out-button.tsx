@@ -20,12 +20,12 @@ export function SignOutButton() {
     return (
         <button
             type="button"
-            className="flex cursor-pointer items-center gap-1 font-hand text-sm transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex cursor-pointer items-center gap-2 font-hand text-sm transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={handleSignOut}
             disabled={pending}
         >
-            <LogOut className="size-4" aria-hidden="true" />
             {pending ? 'Signing out…' : 'Sign out'}
+            <LogOut className="size-4" aria-hidden="true" />
         </button>
     );
 }

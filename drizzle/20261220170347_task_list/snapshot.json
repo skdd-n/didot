@@ -1,0 +1,320 @@
+{
+    "type": "diff",
+    "version": "10",
+    "dialect": "postgres",
+    "id": "c3e75000-ab5f-49a1-9b63-b3e8310efeaf",
+    "prevIds": ["7179190d-ff8c-4366-895d-acdff5af70b0"],
+    "footprints": [
+        {
+            "statementType": "create_table",
+            "statementTarget": ["table", "public", "tasklists"],
+            "writes": [
+                "s|tbl|public.tasklists",
+                "n|tbl|public.tasklists",
+                "e|tbl|public.tasklists",
+                "n|rel|public.tasklists",
+                "n|type|public.tasklists",
+                "n|rel|public.tasklists_pkey"
+            ],
+            "reads": ["n|sch|public"]
+        },
+        {
+            "statementType": "add_column",
+            "statementTarget": ["column", "public", "tasks", "task_list_id"],
+            "writes": [
+                "s|col|public.tasks.task_list_id",
+                "n|col|public.tasks.task_list_id",
+                "e|col|public.tasks.task_list_id"
+            ],
+            "reads": ["n|tbl|public.tasks", "n|sch|public"]
+        },
+        {
+            "statementType": "create_index",
+            "statementTarget": ["index", "public", "tasklists", "tasklists_owner_id_idx"],
+            "writes": [
+                "s|idx|public.tasklists_owner_id_idx",
+                "n|idx|public.tasklists_owner_id_idx",
+                "e|idx|public.tasklists_owner_id_idx",
+                "n|rel|public.tasklists_owner_id_idx"
+            ],
+            "reads": ["n|tbl|public.tasklists", "n|sch|public", "n|col|public.tasklists.owner_id"]
+        },
+        {
+            "statementType": "create_index",
+            "statementTarget": ["index", "public", "tasks", "tasks_task_list_id_idx"],
+            "writes": [
+                "s|idx|public.tasks_task_list_id_idx",
+                "n|idx|public.tasks_task_list_id_idx",
+                "e|idx|public.tasks_task_list_id_idx",
+                "n|rel|public.tasks_task_list_id_idx"
+            ],
+            "reads": ["n|tbl|public.tasks", "n|sch|public", "n|col|public.tasks.task_list_id"]
+        },
+        {
+            "statementType": "create_fk",
+            "statementTarget": ["table", "public", "tasklists"],
+            "writes": [
+                "s|fk|public.tasklists.tasklists_owner_id_user_id_fkey",
+                "n|fk|public.tasklists.tasklists_owner_id_user_id_fkey",
+                "e|fk|public.tasklists.tasklists_owner_id_user_id_fkey",
+                "n|con|public.tasklists.tasklists_owner_id_user_id_fkey"
+            ],
+            "reads": [
+                "n|tbl|public.tasklists",
+                "n|sch|public",
+                "n|tbl|public.user",
+                "n|sch|public",
+                "n|col|public.tasklists.owner_id",
+                "n|col|public.user.id",
+                "e|uniqueness|public.user.id"
+            ]
+        },
+        {
+            "statementType": "create_fk",
+            "statementTarget": ["table", "public", "tasks"],
+            "writes": [
+                "s|fk|public.tasks.tasks_task_list_id_tasklists_id_fkey",
+                "n|fk|public.tasks.tasks_task_list_id_tasklists_id_fkey",
+                "e|fk|public.tasks.tasks_task_list_id_tasklists_id_fkey",
+                "n|con|public.tasks.tasks_task_list_id_tasklists_id_fkey"
+            ],
+            "reads": [
+                "n|tbl|public.tasks",
+                "n|sch|public",
+                "n|tbl|public.tasklists",
+                "n|sch|public",
+                "n|col|public.tasks.task_list_id",
+                "n|col|public.tasklists.id",
+                "e|uniqueness|public.tasklists.id"
+            ]
+        }
+    ],
+    "deltas": [
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "name": "tasklists",
+                "isRlsEnabled": false,
+                "entityType": "tables"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "id",
+                "type": "uuid",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "uuidv7()",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "owner_id",
+                "type": "text",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "title",
+                "type": "text",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "icon",
+                "type": "text",
+                "typeSchema": null,
+                "notNull": false,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "color",
+                "type": "text",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "'gray'",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "created_at",
+                "type": "timestamp with time zone",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "now()",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "updated_at",
+                "type": "timestamp with time zone",
+                "typeSchema": null,
+                "notNull": true,
+                "dimensions": 0,
+                "default": "now()",
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasks",
+                "name": "task_list_id",
+                "type": "uuid",
+                "typeSchema": null,
+                "notNull": false,
+                "dimensions": 0,
+                "default": null,
+                "generated": null,
+                "identity": null,
+                "entityType": "columns"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "tasklists_owner_id_idx",
+                "nameExplicit": true,
+                "columns": [
+                    {
+                        "value": "owner_id",
+                        "isExpression": false,
+                        "asc": true,
+                        "nullsFirst": false,
+                        "opclass": null
+                    }
+                ],
+                "isUnique": false,
+                "where": null,
+                "with": "",
+                "method": "btree",
+                "entityType": "indexes"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasks",
+                "name": "tasks_task_list_id_idx",
+                "nameExplicit": true,
+                "columns": [
+                    {
+                        "value": "task_list_id",
+                        "isExpression": false,
+                        "asc": true,
+                        "nullsFirst": false,
+                        "opclass": null
+                    }
+                ],
+                "isUnique": false,
+                "where": null,
+                "with": "",
+                "method": "btree",
+                "entityType": "indexes"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "tasklists_owner_id_user_id_fkey",
+                "nameExplicit": false,
+                "columns": ["owner_id"],
+                "schemaTo": "public",
+                "tableTo": "user",
+                "columnsTo": ["id"],
+                "onUpdate": "NO ACTION",
+                "onDelete": "CASCADE",
+                "entityType": "fks"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasks",
+                "name": "tasks_task_list_id_tasklists_id_fkey",
+                "nameExplicit": false,
+                "columns": ["task_list_id"],
+                "schemaTo": "public",
+                "tableTo": "tasklists",
+                "columnsTo": ["id"],
+                "onUpdate": "NO ACTION",
+                "onDelete": "SET NULL",
+                "entityType": "fks"
+            }
+        },
+        {
+            "op": "create",
+            "row": {
+                "schema": "public",
+                "table": "tasklists",
+                "name": "tasklists_pkey",
+                "columns": ["id"],
+                "nameExplicit": false,
+                "entityType": "pks"
+            }
+        }
+    ]
+}

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createTask, deleteTask, updateTask } from '@/data/tasks';
+import { getTaskList } from '@/data/task-lists';
 import { requireUser } from '@/lib/auth/session';
 import {
     createTaskSchema,
@@ -23,7 +24,22 @@ export async function createAction(_prevState: FormState, formData: FormData): P
         };
     }
 
-    await createTask(user.id, parsed.data.title);
+    let taskListId: string | null = null;
+
+    if (parsed.data.taskListId) {
+        const taskList = await getTaskList(user.id, parsed.data.taskListId);
+
+        if (!taskList) {
+            return {
+                error: 'List not found',
+                title: parsed.data.title,
+            };
+        }
+
+        taskListId = taskList.id;
+    }
+
+    await createTask(user.id, parsed.data.title, taskListId);
     revalidatePath('/');
     return {};
 }

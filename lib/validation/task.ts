@@ -6,6 +6,7 @@ const done = z.boolean();
 
 export const createTaskSchema = z.object({
     title,
+    taskListId: id.optional(),
 });
 
 export const renameTaskSchema = z.object({

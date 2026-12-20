@@ -4,18 +4,18 @@ import { db } from '@/data/db/connect';
 import { tasks } from '@/data/db/schema';
 import { and, asc, eq } from 'drizzle-orm';
 
-export async function getTasks(userId: string): Promise<Task[]> {
+export async function getTasks(userId: string, taskListId?: string): Promise<Task[]> {
     await connection();
 
-    return await db
-        .select()
-        .from(tasks)
-        .where(eq(tasks.userId, userId))
-        .orderBy(asc(tasks.createdAt), asc(tasks.id));
+    const where = taskListId
+        ? and(eq(tasks.userId, userId), eq(tasks.taskListId, taskListId))
+        : eq(tasks.userId, userId);
+
+    return await db.select().from(tasks).where(where).orderBy(asc(tasks.createdAt), asc(tasks.id));
 }
 
-export async function createTask(userId: string, title: string) {
-    await db.insert(tasks).values({ userId, title });
+export async function createTask(userId: string, title: string, taskListId?: string | null) {
+    await db.insert(tasks).values({ userId, title, taskListId: taskListId ?? null });
 }
 
 export async function updateTask(userId: string, id: string, data: Partial<Omit<Task, 'id'>>) {

@@ -5,8 +5,8 @@ import { TaskCheckbox } from '@/app/task-checkbox';
 import { Trash } from 'lucide-react';
 import type { Task } from '@/lib/types/task';
 
-export async function TaskList({ userId }: { userId: string }) {
-    const tasks = await getTasks(userId);
+export async function TaskList({ userId, taskListId }: { userId: string; taskListId?: string }) {
+    const tasks = await getTasks(userId, taskListId);
 
     const active = tasks.filter((task) => !task.done);
     const completed = tasks.filter((task) => task.done);

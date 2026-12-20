@@ -1,0 +1,29 @@
+{
+    "type": "diff",
+    "version": "10",
+    "dialect": "postgres",
+    "id": "56128ff8-db88-4e15-a4ed-3b2991eb30bf",
+    "prevIds": ["c3e75000-ab5f-49a1-9b63-b3e8310efeaf"],
+    "footprints": [
+        {
+            "statementType": "alter_column",
+            "statementTarget": ["column", "public", "tasklists", "icon"],
+            "writes": [
+                "s|colprop|public.tasklists.icon.notNull",
+                "s|colprop|public.tasklists.icon.default"
+            ],
+            "reads": ["n|tbl|public.tasklists", "n|sch|public", "n|col|public.tasklists.icon"],
+            "sqlHash": "5ca51060a5f7e9cf"
+        }
+    ],
+    "deltas": [
+        {
+            "op": "alter",
+            "key": "columns\u0000[\"public\",\"tasklists\",\"icon\"]",
+            "set": {
+                "notNull": true,
+                "default": "'square-list'"
+            }
+        }
+    ]
+}

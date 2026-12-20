@@ -14,7 +14,7 @@ export const taskLists = pgTable(
             .notNull()
             .references(() => user.id, { onDelete: 'cascade' }),
         title: text().notNull(),
-        icon: text(),
+        icon: text().notNull().default('square-list'),
         color: text().notNull().default('gray'),
         createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
         updatedAt: timestamp('updated_at', { withTimezone: true })

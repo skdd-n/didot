@@ -1,8 +1,11 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import Image from 'next/image';
-import { Inbox, Plus, SquareList } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import { SignOutButton } from '@/app/sign-out-button';
+import { CreateTaskListForm } from '@/app/create-task-list-form';
+import { TaskLists } from './task-lists';
+import { createTaskListAction } from '@/lib/task-lists/actions';
 
 export function Sidebar() {
     return (
@@ -41,23 +44,12 @@ export function Sidebar() {
 
                 <section className="flex flex-col gap-4">
                     <p className="font-hand text-sm opacity-60">Lists</p>
-                    <div className="flex items-center gap-4">
-                        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-line text-accent">
-                            <SquareList className="size-5" aria-hidden="true" />
-                        </span>
-                        <span className="font-hand text-base">My List</span>
-                        <span className="ml-auto font-hand text-sm opacity-60">6</span>
-                    </div>
 
-                    <label className="flex cursor-text items-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-accent transition-colors focus-within:border-accent">
-                        <Plus className="size-5 shrink-0" aria-hidden="true" />
-                        <input
-                            type="text"
-                            placeholder="New list"
-                            aria-label="New list"
-                            className="min-w-0 flex-1 bg-transparent font-hand text-base text-foreground placeholder:text-accent/70"
-                        />
-                    </label>
+                    <Suspense fallback={<div className="h-10" aria-hidden="true" />}>
+                        <TaskLists />
+                    </Suspense>
+
+                    <CreateTaskListForm action={createTaskListAction} />
                 </section>
             </div>
 

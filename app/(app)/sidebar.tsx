@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { Inbox, NotebookPen, Plus, SquareList } from 'lucide-react';
+import Image from 'next/image';
+import { Inbox, Plus, SquareList } from 'lucide-react';
 import { SignOutButton } from '@/app/sign-out-button';
 
 export function Sidebar() {
@@ -11,7 +12,14 @@ export function Sidebar() {
         >
             <div className="flex shrink-0 flex-col gap-4 p-8">
                 <div className="flex items-center gap-2">
-                    <NotebookPen className="size-5" aria-hidden="true" />
+                    <Image
+                        src="/icons/didot.svg"
+                        alt=""
+                        width={36}
+                        height={36}
+                        className="size-9 shrink-0"
+                        aria-hidden="true"
+                    />
                     <span className="text-4xl font-semibold">didot</span>
                 </div>
 

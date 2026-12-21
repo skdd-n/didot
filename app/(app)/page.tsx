@@ -5,6 +5,7 @@ import { TaskList, TaskListSkeleton } from '@/app/task-list';
 import CreateTaskForm from '@/app/create-task-form';
 import { requireUser } from '@/lib/auth/session';
 import { getTaskList } from '@/data/task-lists';
+import { ListHeader } from './list-header';
 
 export const instant = false;
 
@@ -25,11 +26,7 @@ export default async function Home({
     return (
         <main className="h-full">
             <div className="mx-auto flex h-full w-full max-w-3xl flex-col">
-                <header className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6">
-                    <div>
-                        <h1>{activeList?.title ?? 'Inbox'}</h1>
-                    </div>
-                </header>
+                <ListHeader list={activeList} />
 
                 <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4">
                     <Suspense fallback={<TaskListSkeleton />}>

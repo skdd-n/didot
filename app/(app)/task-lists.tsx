@@ -20,6 +20,11 @@ export async function TaskLists() {
                             <SquareList className="size-4" aria-hidden="true" />
                         </span>
                         <span className="font-hand text-base">{list.title}</span>
+                        {list.remainingCount > 0 && (
+                            <span className="ml-auto font-hand text-sm opacity-60">
+                                {list.remainingCount}
+                            </span>
+                        )}
                     </SidebarLink>
                 </li>
             ))}

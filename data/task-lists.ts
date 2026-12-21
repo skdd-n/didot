@@ -1,11 +1,11 @@
-import type { TaskList } from '@/lib/types/task-list';
+import type { TaskList, TaskListWithCount } from '@/lib/types/task-list';
 import { connection } from 'next/server';
 import { db } from '@/data/db/connect';
-import { taskLists } from '@/data/db/schema';
-import { and, asc, eq } from 'drizzle-orm';
+import { tasks, taskLists } from '@/data/db/schema';
+import { and, asc, count, eq } from 'drizzle-orm';
 import z from 'zod';
 
-export async function getTaskLists(ownerId: string): Promise<TaskList[]> {
+export async function getTaskLists(ownerId: string): Promise<TaskListWithCount[]> {
     await connection();
 
     return await db
@@ -14,9 +14,19 @@ export async function getTaskLists(ownerId: string): Promise<TaskList[]> {
             title: taskLists.title,
             icon: taskLists.icon,
             color: taskLists.color,
+            remainingCount: count(tasks.id),
         })
         .from(taskLists)
+        .leftJoin(
+            tasks,
+            and(
+                eq(tasks.taskListId, taskLists.id),
+                eq(tasks.userId, ownerId),
+                eq(tasks.done, false)
+            )
+        )
         .where(eq(taskLists.ownerId, ownerId))
+        .groupBy(taskLists.id)
         .orderBy(asc(taskLists.createdAt), asc(taskLists.id));
 }
 

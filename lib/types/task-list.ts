@@ -4,3 +4,7 @@ export interface TaskList {
     icon: string;
     color: string;
 }
+
+export interface TaskListWithCount extends TaskList {
+    remainingCount: number;
+}

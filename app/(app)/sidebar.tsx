@@ -44,7 +44,6 @@ export function Sidebar() {
                             <Inbox className="size-4" aria-hidden="true" />
                         </span>
                         <span className="font-hand text-base">Inbox</span>
-                        <span className="ml-auto font-hand text-sm opacity-60">23</span>
                     </SidebarLink>
                 </Suspense>
 

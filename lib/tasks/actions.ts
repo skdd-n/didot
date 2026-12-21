@@ -40,7 +40,7 @@ export async function createAction(_prevState: FormState, formData: FormData): P
     }
 
     await createTask(user.id, parsed.data.title, taskListId);
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return {};
 }
 
@@ -60,7 +60,7 @@ export async function renameAction(
     }
 
     await updateTask(user.id, parsed.data.id, { title: parsed.data.title });
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
     return {};
 }
 
@@ -69,7 +69,7 @@ export async function toggleAction(id: string, done: boolean) {
     const parsed = toggleTaskSchema.parse({ id, done });
 
     await updateTask(user.id, parsed.id, { done: parsed.done });
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
 }
 
 export async function deleteAction(id: string) {
@@ -77,5 +77,5 @@ export async function deleteAction(id: string) {
     const { id: taskId } = deleteTaskSchema.parse({ id });
 
     await deleteTask(user.id, taskId);
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
 }

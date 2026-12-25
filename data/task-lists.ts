@@ -5,6 +5,20 @@ import { tasks, taskLists } from '@/data/db/schema';
 import { and, asc, count, eq } from 'drizzle-orm';
 import z from 'zod';
 
+async function updateTaskList(
+    ownerId: string,
+    id: string,
+    data: Partial<Pick<TaskList, 'title' | 'icon' | 'color'>>
+) {
+    const [updated] = await db
+        .update(taskLists)
+        .set(data)
+        .where(and(eq(taskLists.id, id), eq(taskLists.ownerId, ownerId)))
+        .returning({ id: taskLists.id });
+
+    return updated ?? null;
+}
+
 export async function getTaskLists(ownerId: string): Promise<TaskListWithCount[]> {
     await connection();
 
@@ -59,11 +73,23 @@ export async function createTaskList(ownerId: string, title: string) {
 }
 
 export async function renameTaskList(ownerId: string, id: string, title: string) {
-    const [updated] = await db
-        .update(taskLists)
-        .set({ title })
+    return updateTaskList(ownerId, id, { title });
+}
+
+export async function updateTaskListAppearance(
+    ownerId: string,
+    id: string,
+    icon: string,
+    color: string
+) {
+    return updateTaskList(ownerId, id, { icon, color });
+}
+
+export async function deleteTaskList(ownerId: string, id: string) {
+    const [deleted] = await db
+        .delete(taskLists)
         .where(and(eq(taskLists.id, id), eq(taskLists.ownerId, ownerId)))
         .returning({ id: taskLists.id });
 
-    return updated ?? null;
+    return deleted ?? null;
 }

@@ -1,0 +1,1 @@
+export const TASK_LIST_TITLE_MAX_LENGTH = 100;

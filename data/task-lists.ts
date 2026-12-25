@@ -57,3 +57,13 @@ export async function createTaskList(ownerId: string, title: string) {
 
     return created;
 }
+
+export async function renameTaskList(ownerId: string, id: string, title: string) {
+    const [updated] = await db
+        .update(taskLists)
+        .set({ title })
+        .where(and(eq(taskLists.id, id), eq(taskLists.ownerId, ownerId)))
+        .returning({ id: taskLists.id });
+
+    return updated ?? null;
+}

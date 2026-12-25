@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Trash2, X } from 'lucide-react';
+import { useListTitle } from '@/app/(app)/list-title-context';
 import { deleteTaskListAction, updateTaskListAppearanceAction } from '@/lib/task-lists/actions';
 import type { TaskListColorId, TaskListIconId } from '@/lib/task-lists/constants';
 import {
@@ -43,6 +44,12 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
     const selectedColor = findTaskListColor(colorId);
+    const {
+        value: title,
+        error: titleError,
+        inputProps: titleInputProps,
+    } = useListTitle(list.id, list.title);
+    const displayedError = error ?? titleError;
 
     useEffect(() => {
         function handleKeyDown(event: KeyboardEvent) {
@@ -97,7 +104,7 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="list-settings-title"
+            aria-label="List settings"
         >
             <div
                 className="absolute inset-0 bg-foreground/30 backdrop-blur-[2px]"
@@ -107,12 +114,10 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
 
             <div className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-2xl border-2 border-line bg-surface p-5 shadow-xl">
                 <div className="flex items-center justify-between gap-4">
-                    <h2
-                        id="list-settings-title"
-                        className="min-w-0 truncate font-hand text-2xl font-semibold"
-                    >
-                        {list.title}
-                    </h2>
+                    <input
+                        {...titleInputProps}
+                        className="min-w-0 flex-1 bg-transparent font-hand text-2xl font-semibold"
+                    />
                     <button
                         type="button"
                         onClick={onClose}
@@ -184,9 +189,9 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
                     </div>
                 </section>
 
-                {error && (
+                {displayedError && (
                     <p role="alert" className="font-hand text-sm text-negative">
-                        {error}
+                        {displayedError}
                     </p>
                 )}
 
@@ -194,7 +199,7 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
                     {confirmingDelete ? (
                         <div className="flex flex-col gap-3">
                             <p className="font-hand text-sm">
-                                Delete “{list.title}”? Tasks will move to Inbox.
+                                Delete “{title}”? Tasks will move to Inbox.
                             </p>
                             <div className="grid grid-cols-2 gap-2">
                                 <button

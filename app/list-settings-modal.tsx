@@ -47,6 +47,7 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
     const {
         value: title,
         error: titleError,
+        flush: flushTitleEdit,
         inputProps: titleInputProps,
     } = useListTitle(list.id, list.title);
     const displayedError = error ?? titleError;
@@ -54,13 +55,19 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
     useEffect(() => {
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === 'Escape') {
+                flushTitleEdit();
                 onClose();
             }
         }
 
         document.addEventListener('keydown', handleKeyDown);
         return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [onClose]);
+    }, [flushTitleEdit, onClose]);
+
+    function handleClose() {
+        flushTitleEdit();
+        onClose();
+    }
 
     function applyAppearance(nextIcon: TaskListIconId, nextColor: TaskListColorId) {
         const previousIcon = iconId;
@@ -108,7 +115,7 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
         >
             <div
                 className="absolute inset-0 bg-foreground/30 backdrop-blur-[2px]"
-                onClick={onClose}
+                onClick={handleClose}
                 aria-hidden="true"
             />
 
@@ -120,7 +127,7 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
                     />
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={handleClose}
                         aria-label="Close"
                         className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-opacity hover:opacity-70"
                     >

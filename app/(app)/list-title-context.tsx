@@ -121,23 +121,20 @@ export function ListTitleProvider({ children }: { children: ReactNode }) {
 
                     if (!result || result.error) {
                         const latest = overridesRef.current[listId];
-
-                        if (latest === undefined || latest.trim() === next) {
-                            setOverride(listId, entry.saved);
-                        }
+                        const latestNormalized = latest ? normalizeTitle(latest) : null;
 
                         setError(listId, result?.error ?? 'Could not save list title');
-                        break;
+
+                        if (!latestNormalized || latest.trim() === next) {
+                            setOverride(listId, entry.saved);
+                            break;
+                        }
+
+                        continue;
                     }
 
                     entry.saved = next;
                     setError(listId, null);
-
-                    const override = overridesRef.current[listId];
-
-                    if (override !== undefined && override !== next && override.trim() === next) {
-                        setOverride(listId, next);
-                    }
                 }
             } finally {
                 entry.saving = false;
@@ -157,7 +154,7 @@ export function ListTitleProvider({ children }: { children: ReactNode }) {
             const normalized = normalizeTitle(current);
 
             if (!normalized) {
-                setOverride(listId, entry.lastSent);
+                setOverride(listId, entry.saving ? entry.lastSent : entry.saved);
                 return;
             }
 
@@ -221,7 +218,11 @@ export function ListTitleProvider({ children }: { children: ReactNode }) {
 
             if (!entry.timer && !entry.saving) {
                 entry.saved = serverTitle;
-                removeOverride(listId);
+                const override = overridesRef.current[listId];
+
+                if (override === undefined || override === serverTitle) {
+                    removeOverride(listId);
+                }
             }
         },
         [getOrCreateEntry, removeOverride]
@@ -275,6 +276,7 @@ export function useListTitle(listId: string, serverTitle: string) {
     return {
         value,
         error: getError(listId),
+        flush: () => flushTitle(listId, serverTitle),
         inputProps: {
             type: 'text' as const,
             name: 'title',

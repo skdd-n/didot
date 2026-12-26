@@ -37,6 +37,7 @@ function CreateTaskListInput({ action, pending, error }: CreateTaskListInputProp
                     type="text"
                     name="title"
                     value={title}
+                    disabled={pending}
                     onChange={(event) => setTitle(event.target.value)}
                     placeholder="New list"
                     aria-label="New list"

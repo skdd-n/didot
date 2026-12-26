@@ -12,7 +12,8 @@ type SidebarLinkProps = {
 
 export function SidebarLink({ href, listId, children }: SidebarLinkProps) {
     const searchParams = useSearchParams();
-    const active = listId ? searchParams.get('list') === listId : !searchParams.has('list');
+    const currentList = searchParams.get('list');
+    const active = listId ? currentList === listId : !currentList;
 
     return (
         <Link

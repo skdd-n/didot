@@ -17,7 +17,7 @@ export default async function Home({
 }) {
     const user = await requireUser();
     const { list } = await searchParams;
-    const listParam = typeof list === 'string' ? list : undefined;
+    const listParam = (Array.isArray(list) ? list[0] : list) || undefined;
     const activeList = listParam ? await getTaskList(user.id, listParam) : null;
 
     if (listParam && !activeList) {

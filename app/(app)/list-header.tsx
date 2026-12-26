@@ -7,7 +7,11 @@ export function ListHeader({ list }: { list: TaskList | null }) {
     return (
         <header className="flex shrink-0 items-start justify-between gap-4 px-6 pt-6">
             <div className="flex min-w-0 flex-1 flex-col">
-                {list ? <EditableListTitle list={list} /> : <h1>Inbox</h1>}
+                {list ? (
+                    <EditableListTitle list={list} />
+                ) : (
+                    <h1 className="text-[54px] leading-tight">Inbox</h1>
+                )}
             </div>
         </header>
     );

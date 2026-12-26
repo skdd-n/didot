@@ -14,10 +14,50 @@ import {
 } from '@/lib/task-lists/visuals';
 import type { TaskList } from '@/lib/types/task-list';
 
+type Appearance = { icon: TaskListIconId; color: TaskListColorId };
+
 export function ListSettingsButton({ list }: { list: TaskList }) {
     const [open, setOpen] = useState(false);
-    const { Icon } = findTaskListIcon(list.icon);
-    const color = findTaskListColor(list.color);
+    const [appearanceOverride, setAppearanceOverride] = useState<{
+        value: Appearance;
+        baseIcon: string;
+        baseColor: string;
+    } | null>(null);
+    const [appearancePending, startAppearanceTransition] = useTransition();
+    const [appearanceError, setAppearanceError] = useState<string | null>(null);
+
+    const hasOverride =
+        appearanceOverride &&
+        appearanceOverride.baseIcon === list.icon &&
+        appearanceOverride.baseColor === list.color;
+    const appearance: Appearance = hasOverride
+        ? appearanceOverride.value
+        : {
+              icon: findTaskListIcon(list.icon).id,
+              color: findTaskListColor(list.color).id,
+          };
+    const { Icon } = findTaskListIcon(appearance.icon);
+    const color = findTaskListColor(appearance.color);
+
+    function applyAppearance(nextIcon: TaskListIconId, nextColor: TaskListColorId) {
+        const previousOverride = appearanceOverride;
+
+        setAppearanceOverride({
+            value: { icon: nextIcon, color: nextColor },
+            baseIcon: list.icon,
+            baseColor: list.color,
+        });
+        setAppearanceError(null);
+
+        startAppearanceTransition(async () => {
+            const result = await updateTaskListAppearanceAction(list.id, nextIcon, nextColor);
+
+            if (result.error) {
+                setAppearanceOverride(previousOverride);
+                setAppearanceError(result.error);
+            }
+        });
+    }
 
     return (
         <>
@@ -31,19 +71,44 @@ export function ListSettingsButton({ list }: { list: TaskList }) {
                 <Icon className="size-4" aria-hidden="true" />
             </button>
 
-            {open && <ListSettingsModal list={list} onClose={() => setOpen(false)} />}
+            {open && (
+                <ListSettingsModal
+                    list={list}
+                    appearance={appearance}
+                    appearancePending={appearancePending}
+                    appearanceError={appearanceError}
+                    onAppearanceChange={applyAppearance}
+                    onClose={() => setOpen(false)}
+                />
+            )}
         </>
     );
 }
 
-function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => void }) {
+type ModalProps = {
+    list: TaskList;
+    appearance: Appearance;
+    appearancePending: boolean;
+    appearanceError: string | null;
+    onAppearanceChange: (icon: TaskListIconId, color: TaskListColorId) => void;
+    onClose: () => void;
+};
+
+function ListSettingsModal({
+    list,
+    appearance,
+    appearancePending,
+    appearanceError,
+    onAppearanceChange,
+    onClose,
+}: ModalProps) {
     const router = useRouter();
     const dialogRef = useRef<HTMLDialogElement>(null);
-    const [iconId, setIconId] = useState<TaskListIconId>(() => findTaskListIcon(list.icon).id);
-    const [colorId, setColorId] = useState<TaskListColorId>(() => findTaskListColor(list.color).id);
     const [confirmingDelete, setConfirmingDelete] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [pending, startTransition] = useTransition();
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [deletePending, startDeleteTransition] = useTransition();
+    const busy = appearancePending || deletePending;
+    const { icon: iconId, color: colorId } = appearance;
     const selectedColor = findTaskListColor(colorId);
     const {
         value: title,
@@ -51,7 +116,7 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
         flush: flushTitleEdit,
         inputProps: titleInputProps,
     } = useListTitle(list.id, list.title);
-    const displayedError = error ?? titleError;
+    const displayedError = deleteError ?? appearanceError ?? titleError;
 
     useLayoutEffect(() => {
         const dialog = dialogRef.current;
@@ -95,34 +160,15 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
         }
     }
 
-    function applyAppearance(nextIcon: TaskListIconId, nextColor: TaskListColorId) {
-        const previousIcon = iconId;
-        const previousColor = colorId;
-
-        setIconId(nextIcon);
-        setColorId(nextColor);
-        setError(null);
-
-        startTransition(async () => {
-            const result = await updateTaskListAppearanceAction(list.id, nextIcon, nextColor);
-
-            if (result.error) {
-                setIconId(previousIcon);
-                setColorId(previousColor);
-                setError(result.error);
-            }
-        });
-    }
-
     function handleDelete() {
-        setError(null);
+        setDeleteError(null);
 
-        startTransition(async () => {
+        startDeleteTransition(async () => {
             const result = await deleteTaskListAction(list.id);
 
             if (result.error) {
                 setConfirmingDelete(false);
-                setError(result.error);
+                setDeleteError(result.error);
                 return;
             }
 
@@ -168,8 +214,8 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
                             <button
                                 key={id}
                                 type="button"
-                                disabled={pending}
-                                onClick={() => applyAppearance(id, colorId)}
+                                disabled={busy}
+                                onClick={() => onAppearanceChange(id, colorId)}
                                 aria-label={label}
                                 aria-pressed={selected}
                                 className={`flex h-12 cursor-pointer items-center justify-center rounded-xl border transition duration-300 disabled:cursor-not-allowed ${
@@ -201,8 +247,8 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
                             <button
                                 key={color.id}
                                 type="button"
-                                disabled={pending}
-                                onClick={() => applyAppearance(iconId, color.id)}
+                                disabled={busy}
+                                onClick={() => onAppearanceChange(iconId, color.id)}
                                 aria-label={color.label}
                                 aria-pressed={selected}
                                 className={`h-9 w-full cursor-pointer rounded-full border border-line/70 transition duration-300 hover:scale-[1.02] disabled:cursor-not-allowed ${
@@ -232,10 +278,10 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
                         <div className="grid grid-cols-2 gap-2">
                             <button
                                 type="button"
-                                disabled={pending}
+                                disabled={busy}
                                 onClick={() => {
                                     setConfirmingDelete(false);
-                                    setError(null);
+                                    setDeleteError(null);
                                 }}
                                 className="cursor-pointer rounded-xl border border-line px-3 py-2 font-hand text-sm transition-colors duration-300 hover:bg-line/50 disabled:cursor-not-allowed"
                             >
@@ -243,19 +289,19 @@ function ListSettingsModal({ list, onClose }: { list: TaskList; onClose: () => v
                             </button>
                             <button
                                 type="button"
-                                disabled={pending}
+                                disabled={busy}
                                 onClick={handleDelete}
                                 className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-negative px-3 py-2 font-hand text-sm text-surface transition-opacity duration-300 hover:opacity-80 disabled:cursor-not-allowed"
                             >
                                 <Trash2 className="size-4" aria-hidden="true" />
-                                {pending ? 'Deleting…' : 'Delete'}
+                                {deletePending ? 'Deleting…' : 'Delete'}
                             </button>
                         </div>
                     </div>
                 ) : (
                     <button
                         type="button"
-                        disabled={pending}
+                        disabled={busy}
                         onClick={() => setConfirmingDelete(true)}
                         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-negative/30 px-3 py-2 font-hand text-sm text-negative transition-colors duration-300 hover:bg-negative/10 disabled:cursor-not-allowed"
                     >

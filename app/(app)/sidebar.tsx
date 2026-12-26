@@ -11,10 +11,7 @@ import { createTaskListAction } from '@/lib/task-lists/actions';
 
 export function Sidebar() {
     return (
-        <aside
-            className="hidden bg-surface-alt border-r-2 border-line md:flex md:flex-col"
-            aria-label="Sidebar"
-        >
+        <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 flex-col gap-4 p-8">
                 <div className="flex items-center gap-2">
                     <Image
@@ -61,7 +58,7 @@ export function Sidebar() {
             <div className="mx-6 flex shrink-0 justify-end border-t border-line py-4">
                 <SignOutButton />
             </div>
-        </aside>
+        </div>
     );
 }
 

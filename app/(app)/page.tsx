@@ -6,6 +6,7 @@ import CreateTaskForm from '@/app/create-task-form';
 import { requireUser } from '@/lib/auth/session';
 import { getTaskList } from '@/data/task-lists';
 import { ListHeader } from './list-header';
+import { MobileNavButton } from './app-shell';
 
 export const instant = false;
 
@@ -33,8 +34,11 @@ export default async function Home({
                         <TaskList userId={user.id} taskListId={activeList?.id} />
                     </Suspense>
                 </div>
-                <div className="shrink-0 px-6 py-8">
-                    <CreateTaskForm action={createAction} taskListId={activeList?.id} />
+                <div className="flex shrink-0 items-center gap-2 px-6 py-8">
+                    <MobileNavButton />
+                    <div className="min-w-0 flex-1">
+                        <CreateTaskForm action={createAction} taskListId={activeList?.id} />
+                    </div>
                 </div>
             </div>
         </main>

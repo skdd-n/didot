@@ -3,10 +3,11 @@ import { deleteAction, renameAction, toggleAction } from '@/lib/tasks/actions';
 import RenameTaskForm from '@/app/rename-task-form';
 import { TaskCheckbox } from '@/app/task-checkbox';
 import { Trash } from 'lucide-react';
-import type { Task } from '@/lib/types/task';
+import type { TaskWithList } from '@/lib/types/task';
+import { findTaskListColor, findTaskListIcon } from '@/lib/task-lists/visuals';
 
-export async function TaskList({ userId }: { userId: string }) {
-    const tasks = await getTasks(userId);
+export async function TaskList({ userId, taskListId }: { userId: string; taskListId?: string }) {
+    const tasks = await getTasks(userId, taskListId);
 
     const active = tasks.filter((task) => !task.done);
     const completed = tasks.filter((task) => task.done);
@@ -49,16 +50,23 @@ export async function TaskList({ userId }: { userId: string }) {
     );
 }
 
-function TaskRow({ task }: { task: Task }) {
+function TaskRow({ task }: { task: TaskWithList }) {
     return (
         <div className="flex gap-4 w-full">
             <TaskCheckbox done={task.done} action={toggleAction.bind(null, task.id)} />
 
-            <RenameTaskForm
-                done={task.done}
-                title={task.title}
-                action={renameAction.bind(null, task.id)}
-            />
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <RenameTaskForm
+                    done={task.done}
+                    title={task.title}
+                    action={renameAction.bind(null, task.id)}
+                />
+                {task.list && (
+                    <div className="flex flex-wrap gap-1.5">
+                        <TaskListTag list={task.list} />
+                    </div>
+                )}
+            </div>
 
             <form action={deleteAction.bind(null, task.id)}>
                 <button
@@ -70,6 +78,21 @@ function TaskRow({ task }: { task: Task }) {
                 </button>
             </form>
         </div>
+    );
+}
+
+function TaskListTag({ list }: { list: NonNullable<TaskWithList['list']> }) {
+    const { Icon } = findTaskListIcon(list.icon);
+    const palette = findTaskListColor(list.color);
+
+    return (
+        <span
+            className="inline-flex w-fit max-w-full items-center gap-1.5 rounded-full px-2 py-1 font-hand text-[13px] leading-none"
+            style={{ backgroundColor: palette.value, color: palette.foreground }}
+        >
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{list.title}</span>
+        </span>
     );
 }
 

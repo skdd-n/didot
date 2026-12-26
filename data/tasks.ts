@@ -46,7 +46,11 @@ export async function createTask(userId: string, title: string, taskListId?: str
     await db.insert(tasks).values({ userId, title, taskListId: taskListId ?? null });
 }
 
-export async function updateTask(userId: string, id: string, data: Partial<Omit<Task, 'id'>>) {
+export async function updateTask(
+    userId: string,
+    id: string,
+    data: Partial<Pick<Task, 'title' | 'done'>>
+) {
     await db
         .update(tasks)
         .set({ ...data })

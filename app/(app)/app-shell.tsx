@@ -11,20 +11,22 @@ import {
 } from 'react';
 import { Menu, X } from 'lucide-react';
 
-const MobileNavContext = createContext<(() => void) | null>(null);
+const MobileNavContext = createContext<{ open: () => void; expanded: boolean } | null>(null);
 
 export function MobileNavButton() {
-    const openNav = useContext(MobileNavContext);
+    const nav = useContext(MobileNavContext);
 
-    if (!openNav) {
+    if (!nav) {
         return null;
     }
 
     return (
         <button
             type="button"
-            onClick={openNav}
+            onClick={nav.open}
             aria-label="Open navigation"
+            aria-expanded={nav.expanded}
+            aria-controls="app-sidebar"
             className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface-alt transition-colors hover:bg-line/50 md:hidden"
         >
             <Menu className="size-5" aria-hidden="true" />
@@ -42,7 +44,7 @@ export function AppShell({ sidebar, children }: { sidebar: ReactNode; children: 
         }
 
         function handleKeyDown(event: KeyboardEvent) {
-            if (event.key === 'Escape') {
+            if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
                 setNavOpen(false);
             }
         }
@@ -58,7 +60,7 @@ export function AppShell({ sidebar, children }: { sidebar: ReactNode; children: 
     }
 
     return (
-        <MobileNavContext.Provider value={openNav}>
+        <MobileNavContext.Provider value={{ open: openNav, expanded: navOpen }}>
             <div className="grid h-dvh grid-cols-1 md:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)_20rem]">
                 <div
                     className={`fixed inset-0 z-30 bg-foreground/30 backdrop-blur-[2px] transition-opacity duration-200 md:hidden ${
@@ -69,6 +71,7 @@ export function AppShell({ sidebar, children }: { sidebar: ReactNode; children: 
                 />
 
                 <aside
+                    id="app-sidebar"
                     aria-label="Sidebar"
                     className={`fixed inset-y-0 left-0 z-40 flex w-[min(20rem,85vw)] flex-col border-r-2 border-line bg-surface-alt shadow-xl transition-[translate,visibility] duration-200 ease-out md:static md:z-auto md:w-auto md:translate-x-0 md:visible md:pointer-events-auto md:shadow-none ${
                         navOpen
